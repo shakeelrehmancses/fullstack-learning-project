@@ -21,4 +21,23 @@ public class TasksController : ControllerBase
     {
         return Ok(_tasks);
     }
+
+        [HttpPost]
+    public ActionResult<TaskItem> CreateTask([FromBody] TaskItem newTask)
+    {
+        // 1. Validate the input (make sure the title isn't empty)
+        if (string.IsNullOrWhiteSpace(newTask.Title))
+        {
+            return BadRequest("Task title is required.");
+        }
+
+        // 2. Generate a new ID (find the highest existing ID and add 1)
+        newTask.Id = _tasks.Any() ? _tasks.Max(t => t.Id) + 1 : 1;
+
+        // 3. Add the new task to our shared static list
+        _tasks.Add(newTask);
+
+        // 4. Return a "201 Created" HTTP response with the new task
+        return Created($"/api/tasks/{newTask.Id}", newTask);
+    }
 }
