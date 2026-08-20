@@ -22,7 +22,7 @@ public class TasksController : ControllerBase
         return Ok(_tasks);
     }
 
-        [HttpPost]
+    [HttpPost]
     public ActionResult<TaskItem> CreateTask([FromBody] TaskItem newTask)
     {
         // 1. Validate the input (make sure the title isn't empty)
@@ -39,5 +39,24 @@ public class TasksController : ControllerBase
 
         // 4. Return a "201 Created" HTTP response with the new task
         return Created($"/api/tasks/{newTask.Id}", newTask);
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult DeleteTask(int id)
+    {
+        // 1. Find the task with the matching ID using LINQ
+        var task = _tasks.FirstOrDefault(t => t.Id == id);
+
+        // 2. If it doesn't exist, return a 404 Not Found error
+        if (task == null)
+        {
+            return NotFound($"Task with ID {id} not found.");
+        }
+
+        // 3. Remove the task from our shared static list
+        _tasks.Remove(task);
+
+        // 4. Return a "204 No Content" response (standard for successful DELETE)
+        return NoContent();
     }
 }
